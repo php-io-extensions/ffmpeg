@@ -146,6 +146,131 @@ PHP_FUNCTION(swr_free)
 	ffmpeg_ref_result(ref, before, context, ffmpeg_ce_SwrContext);
 }
 
+PHP_FUNCTION(swr_alloc)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	ffmpeg_box(return_value, swr_alloc(), ffmpeg_ce_SwrContext);
+}
+
+PHP_FUNCTION(swr_is_initialized)
+{
+	zend_object *s;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJ_OF_CLASS(s, ffmpeg_ce_SwrContext)
+	ZEND_PARSE_PARAMETERS_END();
+
+	RETURN_LONG(swr_is_initialized(ffmpeg_ptr(s)));
+}
+
+PHP_FUNCTION(swr_close)
+{
+	zend_object *s;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJ_OF_CLASS(s, ffmpeg_ce_SwrContext)
+	ZEND_PARSE_PARAMETERS_END();
+
+	swr_close(ffmpeg_ptr(s));
+}
+
+PHP_FUNCTION(swr_convert_frame)
+{
+	zend_object *swr, *output = NULL, *input = NULL;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJ_OF_CLASS(swr, ffmpeg_ce_SwrContext)
+		Z_PARAM_OBJ_OF_CLASS_OR_NULL(output, ffmpeg_ce_AVFrame)
+		Z_PARAM_OBJ_OF_CLASS_OR_NULL(input, ffmpeg_ce_AVFrame)
+	ZEND_PARSE_PARAMETERS_END();
+
+	RETURN_LONG(swr_convert_frame(ffmpeg_ptr(swr), ffmpeg_ptr_or_null(output), ffmpeg_ptr_or_null(input)));
+}
+
+PHP_FUNCTION(swr_config_frame)
+{
+	zend_object *swr, *out = NULL, *in = NULL;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJ_OF_CLASS(swr, ffmpeg_ce_SwrContext)
+		Z_PARAM_OBJ_OF_CLASS_OR_NULL(out, ffmpeg_ce_AVFrame)
+		Z_PARAM_OBJ_OF_CLASS_OR_NULL(in, ffmpeg_ce_AVFrame)
+	ZEND_PARSE_PARAMETERS_END();
+
+	RETURN_LONG(swr_config_frame(ffmpeg_ptr(swr), ffmpeg_ptr_or_null(out), ffmpeg_ptr_or_null(in)));
+}
+
+PHP_FUNCTION(swr_next_pts)
+{
+	zend_object *s;
+	zend_long pts;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJ_OF_CLASS(s, ffmpeg_ce_SwrContext)
+		Z_PARAM_LONG(pts)
+	ZEND_PARSE_PARAMETERS_END();
+
+	RETURN_LONG(swr_next_pts(ffmpeg_ptr(s), (int64_t) pts));
+}
+
+PHP_FUNCTION(swr_set_compensation)
+{
+	zend_object *s;
+	zend_long sample_delta, compensation_distance;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJ_OF_CLASS(s, ffmpeg_ce_SwrContext)
+		Z_PARAM_LONG(sample_delta)
+		Z_PARAM_LONG(compensation_distance)
+	ZEND_PARSE_PARAMETERS_END();
+
+	RETURN_LONG(swr_set_compensation(ffmpeg_ptr(s), (int) sample_delta, (int) compensation_distance));
+}
+
+PHP_FUNCTION(swr_drop_output)
+{
+	zend_object *s;
+	zend_long count;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJ_OF_CLASS(s, ffmpeg_ce_SwrContext)
+		Z_PARAM_LONG(count)
+	ZEND_PARSE_PARAMETERS_END();
+
+	RETURN_LONG(swr_drop_output(ffmpeg_ptr(s), (int) count));
+}
+
+PHP_FUNCTION(swr_inject_silence)
+{
+	zend_object *s;
+	zend_long count;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJ_OF_CLASS(s, ffmpeg_ce_SwrContext)
+		Z_PARAM_LONG(count)
+	ZEND_PARSE_PARAMETERS_END();
+
+	RETURN_LONG(swr_inject_silence(ffmpeg_ptr(s), (int) count));
+}
+
+PHP_FUNCTION(swresample_version)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	RETURN_LONG((zend_long) swresample_version());
+}
+
+PHP_FUNCTION(swresample_configuration)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	RETURN_STRING(swresample_configuration());
+}
+
+PHP_FUNCTION(swresample_license)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+	RETURN_STRING(swresample_license());
+}
+
 void ffmpeg_register_libswresample(int module_number)
 {
 	zend_register_functions(NULL, ext_functions, NULL, MODULE_PERSISTENT);

@@ -62,12 +62,18 @@ void ffmpeg_struct_setup(zend_class_entry *ce)
 void ffmpeg_release(zend_object *obj)
 {
 	ffmpeg_handle *intern = ffmpeg_handle_from(obj);
-	zval keep;
 
 	if (intern->ptr != NULL) {
 		zend_hash_index_del(&FFMPEG_G(boxes), (zend_ulong) (uintptr_t) intern->ptr);
 		intern->ptr = NULL;
 	}
+	ffmpeg_release_kept(obj);
+}
+
+void ffmpeg_release_kept(zend_object *obj)
+{
+	ffmpeg_handle *intern = ffmpeg_handle_from(obj);
+	zval keep;
 
 	ZVAL_COPY_VALUE(&keep, &intern->keep);
 	ZVAL_UNDEF(&intern->keep);

@@ -84,6 +84,21 @@ function decodeAll(AVFormatContext $context, AVCodecContext $decoder, int $index
     return $count;
 }
 
+/** The fixture's first decoded video frame, as a new frame the caller frees. */
+function firstVideoFrame(): AVFrame
+{
+    $context = openFixture();
+    [$decoder, $index] = openDecoder($context, AVMEDIA_TYPE_VIDEO);
+    $first = null;
+    decodeAll($context, $decoder, $index, function (AVFrame $frame) use (&$first): void {
+        $first ??= av_frame_clone($frame);
+    });
+    avcodec_free_context($decoder);
+    avformat_close_input($context);
+
+    return $first;
+}
+
 /** EAGAIN on this platform: 35 on macOS, 11 on Linux. */
 define('EAGAIN_CODE', PHP_OS_FAMILY === 'Darwin' ? 35 : 11);
 

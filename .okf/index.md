@@ -8,7 +8,7 @@ okf_version: "0.2"
 
 # API
 
-* [Bindings](api/bindings.md) - The decode path: functions by library, the handle and value classes, their fields and lifetimes, what was measured.
+* [Bindings](api/bindings.md) - Headers bound by library, what was left out and why, the constants, the handle and value classes, their fields and lifetimes, what was measured.
 
 # Runbooks
 

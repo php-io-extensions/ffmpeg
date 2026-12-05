@@ -1,7 +1,7 @@
 # ffmpeg
 
 [![CI](https://img.shields.io/github/actions/workflow/status/php-io-extensions/ffmpeg/ci.yml?style=flat-square&label=CI)](https://github.com/php-io-extensions/ffmpeg/actions/workflows/ci.yml)
-[![FFmpeg API](https://img.shields.io/badge/FFmpeg_API-4.4%25_%2842%2F955%29-blue?style=flat-square)](SUPPORT.md)
+[![FFmpeg API](https://img.shields.io/badge/FFmpeg_API-30.9%25_%28295%2F955%29-blue?style=flat-square)](SUPPORT.md)
 
 1:1 PHP bindings of FFmpeg's libavformat, libavcodec, libavutil, libswscale and libswresample. Version 0.11.0. Linux and macOS.
 
@@ -71,7 +71,7 @@ avcodec_free_context($decoder);
 avformat_close_input($context);
 ```
 
-A handle is one PHP object per native pointer. Dropping it does not free the native object: the free functions do, and they set the variable to null. Fields are methods named as the C fields (`$frame->width()`, `$stream->codecpar()`). A plane is an address; `0` is NULL.
+A handle is one PHP object per native pointer. Dropping it does not free the native object: the free functions do, and they set the variable to null. A handle another object owns (a stream, a program, a frame's side data and plane buffers) is released with its owner. Fields are methods named as the C fields (`$frame->width()`, `$stream->codecpar()`). A plane is an address; `0` is NULL.
 
 ## Coverage
 

@@ -12,14 +12,19 @@
 #include <libavformat/avformat.h>
 #include <libavcodec/avcodec.h>
 #include <libavutil/avutil.h>
+#include <libavutil/buffer.h>
 #include <libavutil/channel_layout.h>
 #include <libavutil/dict.h>
 #include <libavutil/error.h>
 #include <libavutil/frame.h>
+#include <libavutil/imgutils.h>
+#include <libavutil/log.h>
+#include <libavutil/mathematics.h>
 #include <libavutil/mem.h>
 #include <libavutil/pixdesc.h>
 #include <libavutil/rational.h>
 #include <libavutil/samplefmt.h>
+#include <libavutil/time.h>
 #include <libswscale/swscale.h>
 #include <libswresample/swresample.h>
 
@@ -53,12 +58,38 @@ static zend_always_inline void *ffmpeg_ptr_or_null(zend_object *obj)
 	return obj == NULL ? NULL : ffmpeg_handle_from(obj)->ptr;
 }
 
+/* The handle an in-and-out reference holds, if it holds one of class ce. */
+static zend_always_inline zend_object *ffmpeg_ref_handle(zval *ref, zend_class_entry *ce)
+{
+	zval *value = Z_REFVAL_P(ref);
+
+	return Z_TYPE_P(value) == IS_OBJECT && Z_OBJCE_P(value) == ce ? Z_OBJ_P(value) : NULL;
+}
+
+/* An out-buffer FFmpeg wrote a NUL-terminated string into, as the by-reference string. */
+static zend_always_inline void ffmpeg_assign_buffer(zval *ref, const char *buffer, size_t size)
+{
+	ZEND_TRY_ASSIGN_REF_STRINGL(ref, buffer, size > 0 ? strnlen(buffer, size) : 0);
+}
+
+/* A NUL-terminated string FFmpeg returned, or null for NULL. */
+static zend_always_inline void ffmpeg_return_name(zval *rv, const char *name)
+{
+	if (name == NULL) {
+		ZVAL_NULL(rv);
+		return;
+	}
+	ZVAL_STRING(rv, name);
+}
+
 /* The PHP object holding ptr, or a new one of class ce. NULL ptr gives null. */
 void ffmpeg_box(zval *rv, void *ptr, zend_class_entry *ce);
 /* As ffmpeg_box, and owner keeps the handle: releasing owner releases it. */
 void ffmpeg_box_kept(zval *rv, zend_object *owner, void *ptr, zend_class_entry *ce);
 /* Marks a handle released: pointer cleared, identity entry dropped, the handles it keeps released too. */
 void ffmpeg_release(zend_object *obj);
+/* Releases only the handles obj keeps: for a call that frees what the native object owns but not the object. */
+void ffmpeg_release_kept(zend_object *obj);
 /* For an in-and-out handle parameter: releases the handle the reference held when the native call replaced or freed it, then stores the result. */
 void ffmpeg_ref_result(zval *ref, zend_object *before, void *after, zend_class_entry *ce);
 
@@ -106,15 +137,23 @@ extern zend_class_entry *ffmpeg_ce_AVRational;
 extern zend_class_entry *ffmpeg_ce_AVChannelLayout;
 extern zend_class_entry *ffmpeg_ce_AVFrame;
 extern zend_class_entry *ffmpeg_ce_AVDictionary;
+extern zend_class_entry *ffmpeg_ce_AVPixFmtDescriptor;
+extern zend_class_entry *ffmpeg_ce_AVSideDataDescriptor;
+extern zend_class_entry *ffmpeg_ce_AVFrameSideData;
+extern zend_class_entry *ffmpeg_ce_AVBufferRef;
 extern zend_class_entry *ffmpeg_ce_AVCodec;
 extern zend_class_entry *ffmpeg_ce_AVCodecContext;
 extern zend_class_entry *ffmpeg_ce_AVCodecParameters;
 extern zend_class_entry *ffmpeg_ce_AVPacket;
+extern zend_class_entry *ffmpeg_ce_AVCodecDescriptor;
 extern zend_class_entry *ffmpeg_ce_AVInputFormat;
 extern zend_class_entry *ffmpeg_ce_AVFormatContext;
 extern zend_class_entry *ffmpeg_ce_AVStream;
+extern zend_class_entry *ffmpeg_ce_AVOutputFormat;
+extern zend_class_entry *ffmpeg_ce_AVProgram;
 extern zend_class_entry *ffmpeg_ce_SwsContext;
 extern zend_class_entry *ffmpeg_ce_SwsFilter;
+extern zend_class_entry *ffmpeg_ce_SwsVector;
 extern zend_class_entry *ffmpeg_ce_SwrContext;
 
 void ffmpeg_register_libavutil(int module_number);

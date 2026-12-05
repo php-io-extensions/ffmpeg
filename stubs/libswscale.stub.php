@@ -138,6 +138,20 @@ final class SwsFilter
     public static function fromPointer(int $pointer): ?static {}
 }
 
+/**
+ * An address other than 0 is trusted.
+ *
+ * @not-serializable
+ */
+final class SwsVector
+{
+    private function __construct() {}
+
+    public function pointer(): int {}
+
+    public static function fromPointer(int $pointer): ?static {}
+}
+
 /** libswscale/swscale.h. $param: null, or the scaler's parameters. */
 function sws_getContext(int $srcW, int $srcH, int $srcFormat, int $dstW, int $dstH, int $dstFormat, int $flags, ?SwsFilter $srcFilter, ?SwsFilter $dstFilter, ?array $param): ?SwsContext {}
 
@@ -146,3 +160,53 @@ function sws_scale(SwsContext $c, array $srcSlice, array $srcStride, int $srcSli
 
 /** Releases the handle. */
 function sws_freeContext(?SwsContext $swsContext): void {}
+
+function swscale_version(): int {}
+
+function swscale_configuration(): string {}
+
+function swscale_license(): string {}
+
+function sws_isSupportedInput(int $pix_fmt): int {}
+
+function sws_isSupportedOutput(int $pix_fmt): int {}
+
+function sws_isSupportedEndiannessConversion(int $pix_fmt): int {}
+
+function sws_alloc_context(): ?SwsContext {}
+
+function sws_init_context(SwsContext $sws_context, ?SwsFilter $srcFilter, ?SwsFilter $dstFilter): int {}
+
+function sws_scale_frame(SwsContext $c, AVFrame $dst, AVFrame $src): int {}
+
+function sws_frame_start(SwsContext $c, AVFrame $dst, AVFrame $src): int {}
+
+function sws_frame_end(SwsContext $c): void {}
+
+function sws_send_slice(SwsContext $c, int $slice_start, int $slice_height): int {}
+
+function sws_receive_slice(SwsContext $c, int $slice_start, int $slice_height): int {}
+
+function sws_receive_slice_alignment(SwsContext $c): int {}
+
+/** $inv_table and $table: the addresses of the context's four coefficients. */
+function sws_getColorspaceDetails(SwsContext $c, ?int &$inv_table, ?int &$srcRange, ?int &$table, ?int &$dstRange, ?int &$brightness, ?int &$contrast, ?int &$saturation): int {}
+
+function sws_allocVec(int $length): ?SwsVector {}
+
+function sws_getGaussianVec(float $variance, float $quality): ?SwsVector {}
+
+function sws_scaleVec(SwsVector $a, float $scalar): void {}
+
+function sws_normalizeVec(SwsVector $a, float $height): void {}
+
+/** Releases the handle. */
+function sws_freeVec(?SwsVector $a): void {}
+
+function sws_getDefaultFilter(float $lumaGBlur, float $chromaGBlur, float $lumaSharpen, float $chromaSharpen, float $chromaHShift, float $chromaVShift, int $verbose): ?SwsFilter {}
+
+/** Releases the handle. */
+function sws_freeFilter(?SwsFilter $filter): void {}
+
+/** Releases the $context handle when FFmpeg freed it for a new context. $param: null, or the scaler's parameters. */
+function sws_getCachedContext(?SwsContext $context, int $srcW, int $srcH, int $srcFormat, int $dstW, int $dstH, int $dstFormat, int $flags, ?SwsFilter $srcFilter, ?SwsFilter $dstFilter, ?array $param): ?SwsContext {}

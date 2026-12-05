@@ -30,3 +30,27 @@ function swr_get_out_samples(SwrContext $s, int $in_samples): int {}
 
 /** Releases the handle and sets $s to null. */
 function swr_free(?SwrContext &$s): void {}
+
+function swr_alloc(): ?SwrContext {}
+
+function swr_is_initialized(SwrContext $s): int {}
+
+function swr_close(SwrContext $s): void {}
+
+function swr_convert_frame(SwrContext $swr, ?AVFrame $output, ?AVFrame $input): int {}
+
+function swr_config_frame(SwrContext $swr, ?AVFrame $out, ?AVFrame $in): int {}
+
+function swr_next_pts(SwrContext $s, int $pts): int {}
+
+function swr_set_compensation(SwrContext $s, int $sample_delta, int $compensation_distance): int {}
+
+function swr_drop_output(SwrContext $s, int $count): int {}
+
+function swr_inject_silence(SwrContext $s, int $count): int {}
+
+function swresample_version(): int {}
+
+function swresample_configuration(): string {}
+
+function swresample_license(): string {}
